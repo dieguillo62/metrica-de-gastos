@@ -82,35 +82,44 @@ export async function computeWeeklyComparison(): Promise<WeeklyComparison> {
   return { currentWeek: current, previousWeek: previous, delta, deltaPercent };
 }
 
-// ── Datos para gráfico de barras mensual ─────────────────────
+// ── Datos para gráfico de barras (Victory Native 41) ─────────
 export async function getBarChartData(month: string) {
   const daily = await getDailyTotalsByMonth(month);
 
-  return daily.map((d) => ({
-    x: formatDateLabel(d.date),
-    y: d.total,
+  return daily.map((d) => {
+    const day = parseInt(d.date.split('-')[2], 10);
+    return {
+      day,
+      total: d.total,
+      label: formatDateLabel(d.date),
+    };
+  });
+}
+
+// ── Datos para pie chart (Victory Native 41 PolarChart) ──────
+import type { PieSlice } from '../components/charts/CategoryPieChart';
+
+export async function getPieChartData(month: string): Promise<PieSlice[]> {
+  const stats      = await getCategoryStatsByMonth(month);
+  const grandTotal = stats.reduce((s, r) => s + r.total, 0);
+
+  return stats.map((s) => ({
+    label:    CATEGORIES[s.category as CategoryKey]?.label ?? s.category,
+    value:    s.total,
+    color:    CATEGORIES[s.category as CategoryKey]?.color ?? '#888',
+    category: s.category as CategoryKey,
+    pct:      grandTotal > 0 ? (s.total / grandTotal) * 100 : 0,
   }));
 }
 
-// ── Datos para gráfico de torta por categoría ────────────────
-export async function getPieChartData(month: string) {
-  const stats = await getCategoryStatsByMonth(month);
-
-  return stats.map((s, i) => ({
-    x:     CATEGORIES[s.category]?.label ?? s.category,
-    y:     s.total,
-    color: CATEGORIES[s.category]?.color ?? '#888',
-    index: i,
-  }));
-}
-
-// ── Historial 12 meses para línea de tendencia ───────────────
+// ── Historial 12 meses para línea (Victory Native 41) ────────
 export async function getTrendChartData() {
   const months = await getLast12MonthsTotals();
 
-  return months.map((m) => ({
-    x: formatShortMonth(m.month),
-    y: m.total,
+  return months.map((m, i) => ({
+    idx:   i,
+    total: m.total,
+    label: formatShortMonth(m.month),
   }));
 }
 

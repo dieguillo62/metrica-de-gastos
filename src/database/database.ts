@@ -4,7 +4,7 @@
 // ============================================================
 
 import * as SQLite from 'expo-sqlite';
-import { v4 as uuidv4 } from 'uuid';
+import { generateId } from '../utils/generateId'; // sin dependencia de crypto
 import {
   Expense,
   ExpenseInput,
@@ -48,7 +48,7 @@ function rowToExpense(row: any): Expense {
 export async function addExpense(input: ExpenseInput): Promise<DBResult> {
   try {
     const db  = await getDatabase();
-    const id  = uuidv4();
+    const id  = generateId();
     const now = new Date().toISOString();
 
     await db.runAsync(QUERIES.INSERT_EXPENSE, [

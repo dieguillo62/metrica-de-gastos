@@ -3,6 +3,7 @@ module.exports = function (api) {
   return {
     presets: ['babel-preset-expo'],
     plugins: [
+      // 1. module-resolver — PRIMERO siempre
       [
         'module-resolver',
         {
@@ -12,7 +13,7 @@ module.exports = function (api) {
           },
         },
       ],
-      // NO añadidas aquí la línea de worklets, Reanimated la busca solo
+      // 3. reanimated — SIEMPRE AL FINAL (regla inamovible)
       'react-native-reanimated/plugin',
     ],
   };
